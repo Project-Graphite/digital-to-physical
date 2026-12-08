@@ -4,11 +4,10 @@
  * in sub-milliseconds without triggering expensive full-frame image decoding.
  */
 
-export interface ImageShape {
+interface ImageShape {
   width: number;
   height: number;
   format: 'jpeg' | 'png' | 'webp' | 'gif' | 'other';
-  orientation: number; // EXIF orientation (1-8)
 }
 
 export function readImageShapeFromBytes(bytes: Uint8Array): ImageShape | null {
@@ -51,7 +50,7 @@ export function readImageShapeFromBytes(bytes: Uint8Array): ImageShape | null {
   if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) {
     const width = bytes[6] | (bytes[7] << 8);
     const height = bytes[8] | (bytes[9] << 8);
-    return { width, height, format: 'gif', orientation: 1 };
+    return { width, height, format: 'gif' };
   }
 
   return null;
@@ -119,7 +118,6 @@ function parseJpeg(bytes: Uint8Array): ImageShape {
     width: finalWidth,
     height: finalHeight,
     format: 'jpeg',
-    orientation,
   };
 }
 
@@ -166,7 +164,7 @@ function parsePng(bytes: Uint8Array): ImageShape {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const width = view.getUint32(16, false);
   const height = view.getUint32(20, false);
-  return { width, height, format: 'png', orientation: 1 };
+  return { width, height, format: 'png' };
 }
 
 function parseWebP(bytes: Uint8Array): ImageShape {
@@ -175,7 +173,7 @@ function parseWebP(bytes: Uint8Array): ImageShape {
     // Lossy WebP
     const width = ((bytes[26] | (bytes[27] << 8)) & 0x3fff);
     const height = ((bytes[28] | (bytes[29] << 8)) & 0x3fff);
-    return { width, height, format: 'webp', orientation: 1 };
+    return { width, height, format: 'webp' };
   } else if (type === 'VP8L') {
     // Lossless WebP
     const b0 = bytes[21];
@@ -184,15 +182,15 @@ function parseWebP(bytes: Uint8Array): ImageShape {
     const b3 = bytes[24];
     const width = 1 + (((b1 & 0x3f) << 8) | b0);
     const height = 1 + ((((b3 & 0xf) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6)));
-    return { width, height, format: 'webp', orientation: 1 };
+    return { width, height, format: 'webp' };
   } else if (type === 'VP8X') {
     // Extended WebP
     const width = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
     const height = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
-    return { width, height, format: 'webp', orientation: 1 };
+    return { width, height, format: 'webp' };
   }
 
-  return { width: 0, height: 0, format: 'webp', orientation: 1 };
+  return { width: 0, height: 0, format: 'webp' };
 }
 
 /**

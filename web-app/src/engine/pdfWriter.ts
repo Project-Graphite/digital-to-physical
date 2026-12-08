@@ -146,8 +146,7 @@ export async function generatePdf(
   write('0000000000 65535 f \n');
 
   for (let n = 1; n < objCount; n++) {
-    const off = objectOffsets[n] ?? 0;
-    write(`${off.toString().padStart(10, '0')} 00000 n \n`);
+    write(`${objectOffsets[n].toString().padStart(10, '0')} 00000 n \n`);
   }
 
   write(`trailer\n<< /Size ${objCount} /Root 1 0 R /Info ${infoN} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);

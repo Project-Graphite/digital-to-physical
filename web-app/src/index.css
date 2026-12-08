@@ -5,11 +5,9 @@
   --bg-base: #0c0c0e; /* --color-paper */
   --bg-surface: #131316; /* --color-surface */
   --bg-surface-elevated: #19191e;
-  --bg-surface-hover: #222228;
   --border-subtle: #26262c; /* --color-line */
   --border-soft: #1c1c21; /* --color-line-soft */
   --border-hover: #3e3e48;
-  --border-focus: #46b97a; /* --color-live */
 
   --text-primary: #e8e8ea; /* --color-ink */
   --text-secondary: #c5c5cb;
@@ -33,9 +31,7 @@
 
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 20px rgba(70, 185, 122, 0.3);
 }
 
 * {

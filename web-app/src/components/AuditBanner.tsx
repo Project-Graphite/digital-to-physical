@@ -1,8 +1,6 @@
 import type { AuditReport } from '../engine/types';
 
-export function AuditBanner({ audit }: { audit: AuditReport | null }) {
-  if (!audit) return null;
-
+export function AuditBanner({ audit }: { audit: AuditReport }) {
   const isGood = audit.multiple && audit.allFacing && audit.warnings.length === 0;
 
   return (
