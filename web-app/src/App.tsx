@@ -33,7 +33,6 @@ import { BuildModal } from './components/BuildModal';
 const defaultOptions: ConvertOptions = {
   paper: '16.8x26cm',
   fitHeightCm: null,
-  fitWidthCm: null,
   dpi: 300,
   uniformPages: true,
   carrierPage: 'none',
@@ -61,6 +60,19 @@ const defaultOptions: ConvertOptions = {
   padToMultiple: 4,
   jpegQuality: 95,
 };
+
+async function readImageFile(file: File): Promise<PageFile> {
+  const data = new Uint8Array(await file.arrayBuffer());
+  const { width, height } = await readImageShapeWithBrowser(file);
+  return {
+    name: file.name,
+    data,
+    width,
+    height,
+    format: file.type.includes('png') ? 'png' : 'jpeg',
+    objectUrl: URL.createObjectURL(file),
+  };
+}
 
 export function App() {
   const [archiveName, setArchiveName] = useState<string | null>(null);
@@ -113,18 +125,7 @@ export function App() {
     const newAds: PageFile[] = [];
     for (const f of files) {
       try {
-        const buf = await f.arrayBuffer();
-        const data = new Uint8Array(buf);
-        const { width, height } = await readImageShapeWithBrowser(f);
-        const objectUrl = URL.createObjectURL(f);
-        newAds.push({
-          name: f.name,
-          data,
-          width,
-          height,
-          format: f.type.includes('png') ? 'png' : 'jpeg',
-          objectUrl,
-        });
+        newAds.push(await readImageFile(f));
       } catch (e) {
         console.warn(`Could not load advert ${f.name}`, e);
       }
@@ -139,18 +140,7 @@ export function App() {
   // Custom back cover handlers
   const handleSetCustomBackCover = async (file: File) => {
     try {
-      const buf = await file.arrayBuffer();
-      const data = new Uint8Array(buf);
-      const { width, height } = await readImageShapeWithBrowser(file);
-      const objectUrl = URL.createObjectURL(file);
-      setCustomBackCover({
-        name: file.name,
-        data,
-        width,
-        height,
-        format: file.type.includes('png') ? 'png' : 'jpeg',
-        objectUrl,
-      });
+      setCustomBackCover(await readImageFile(file));
     } catch (e) {
       console.warn('Could not set custom back cover', e);
     }
@@ -235,10 +225,8 @@ export function App() {
     });
 
     return {
-      version: 1,
       plans,
       effectiveOptions,
-      uniformBox,
       pages: views,
       audit,
     };
@@ -281,17 +269,13 @@ export function App() {
         .filter((i) => i !== -1);
 
       const [trimW, trimH] = planResult.audit.trimCm;
-      const [sheetW, sheetH] = planResult.audit.sheetCm;
 
       const measurement: PdfMeasurement = {
         name: `${title}.pdf`,
-        bytes: blob.size,
         megabytes: Math.round((blob.size / (1024 * 1024)) * 100) / 100,
         pageCount: planResult.plans.length,
         trimSize: `${trimW} × ${trimH}`,
-        sheetSize: `${sheetW} × ${sheetH}`,
         blankPages: blankIndices.length > 0 ? blankIndices.join(', ') : 'None',
-        maxStretchPct: 0,
       };
 
       setPdfBlob(blob);
@@ -507,5 +491,3 @@ export function App() {
     </div>
   );
 }
-
-export default App;

@@ -10,14 +10,14 @@ function isImageEntry(name: string): boolean {
   return IMAGE_EXTENSIONS.has(ext) && !name.includes('__MACOSX');
 }
 
-export function naturalKey(value: string): (string | number)[] {
+function naturalKey(value: string): (string | number)[] {
   return value
     .split(/(\d+)/)
     .filter(Boolean)
     .map((chunk) => (/^\d+$/.test(chunk) ? parseInt(chunk, 10) : chunk.toLowerCase()));
 }
 
-export function naturalCompare(a: string, b: string): number {
+function naturalCompare(a: string, b: string): number {
   const keyA = naturalKey(a);
   const keyB = naturalKey(b);
   const len = Math.max(keyA.length, keyB.length);
@@ -33,11 +33,11 @@ export function naturalCompare(a: string, b: string): number {
   return 0;
 }
 
-export function isZipMagic(bytes: Uint8Array): boolean {
+function isZipMagic(bytes: Uint8Array): boolean {
   return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
 }
 
-export function isRarMagic(bytes: Uint8Array): boolean {
+function isRarMagic(bytes: Uint8Array): boolean {
   return (
     bytes.length >= 7 &&
     bytes[0] === 0x52 &&

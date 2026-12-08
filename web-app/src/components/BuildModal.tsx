@@ -81,7 +81,7 @@ export function BuildModal({
                 </div>
                 <div>
                   <span>Blank Pages</span>
-                  <b>{measurement.blankPages || 'None'}</b>
+                  <b>{measurement.blankPages}</b>
                 </div>
               </div>
             )}

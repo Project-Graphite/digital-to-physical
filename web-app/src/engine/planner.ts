@@ -1,6 +1,6 @@
 import type { ConvertOptions, PageFile, PageLayout, PagePlan, PageView } from './types';
 
-export const paperSizesMm: Record<string, [number, number]> = {
+const paperSizesMm: Record<string, [number, number]> = {
   a3: [297.0, 420.0],
   a4: [210.0, 297.0],
   a5: [148.0, 210.0],
@@ -21,7 +21,7 @@ const unitsPerInch: Record<string, number> = {
   pt: 72.0,
 };
 
-export function parsePaperSize(spec: string): [number, number] | null {
+function parsePaperSize(spec: string): [number, number] | null {
   const normalized = (spec || '').trim().toLowerCase().replace(/\s+/g, '');
   if (!normalized || normalized === 'native' || normalized === 'none' || normalized === 'off') {
     return null;
@@ -42,7 +42,7 @@ export function parsePaperSize(spec: string): [number, number] | null {
   return [(width * 72.0) / perInch, (height * 72.0) / perInch];
 }
 
-export function referencePageHeight(pages: PageFile[]): number {
+function referencePageHeight(pages: PageFile[]): number {
   const portraitHeights = pages
     .filter((p) => p.width <= p.height)
     .map((p) => p.height)
@@ -71,7 +71,7 @@ function matchGlob(name: string, pattern: string): boolean {
 }
 
 
-export function selectPageFiles(
+function selectPageFiles(
   pageFiles: PageFile[],
   minSpreadHeight: number,
   options: ConvertOptions
@@ -103,7 +103,7 @@ export function selectPageFiles(
   return kept;
 }
 
-export function spareVariantCoverIndices(pages: PageFile[]): number[] {
+function spareVariantCoverIndices(pages: PageFile[]): number[] {
   if (pages.length < 3) return [];
   const firstStem = pages[0].name.replace(/\.[^.]+$/, '');
   if (!/\d+$/.test(firstStem)) return [];
@@ -121,7 +121,7 @@ export function spareVariantCoverIndices(pages: PageFile[]): number[] {
   return variants;
 }
 
-export function chooseBackCover(
+function chooseBackCover(
   selected: PageFile[],
   options: ConvertOptions,
   advertPool: PageFile[],
@@ -202,7 +202,7 @@ export function chooseBackCover(
   return null;
 }
 
-export function alignSpreads(plans: PagePlan[], options: ConvertOptions): PagePlan[] {
+function alignSpreads(plans: PagePlan[], options: ConvertOptions): PagePlan[] {
   if (options.spreadAlign === 'off' || plans.length === 0) {
     return plans;
   }
@@ -239,7 +239,7 @@ export function alignSpreads(plans: PagePlan[], options: ConvertOptions): PagePl
 
   const insertAt = options.spreadPad === 'document-start' ? 0 : Math.min(1, leftIndices[0]);
   const blank: PagePlan = {
-    source: plans[insertAt]?.source || plans[0].source,
+    source: plans[insertAt].source,
     part: 'blank',
     width: plans[0].width,
     height: plans[0].height,
@@ -248,11 +248,11 @@ export function alignSpreads(plans: PagePlan[], options: ConvertOptions): PagePl
   return [...plans.slice(0, insertAt), blank, ...plans.slice(insertAt)];
 }
 
-export function padForBooklet(
+function padForBooklet(
   plans: PagePlan[],
   backCover: PagePlan | null,
   options: ConvertOptions,
-  tailIsBackCover: boolean = false
+  tailIsBackCover: boolean
 ): PagePlan[] {
   const multiple = options.padToMultiple;
   const tail = backCover ? 1 : 0;
@@ -283,7 +283,7 @@ export function padForBooklet(
   return result;
 }
 
-export function distributeFiller(
+function distributeFiller(
   plans: PagePlan[],
   backCover: PagePlan | null,
   options: ConvertOptions,
@@ -325,7 +325,7 @@ export function distributeFiller(
     const [low, high] = gaps[i];
     const parity = requiredParity[i];
     const span = Math.max(high - low, 0);
-    let count = span > 0 && interval > 0 ? Math.max(0, Math.round(span / interval)) : 0;
+    let count = span > 0 ? Math.round(span / interval) : 0;
     if (parity !== null && count % 2 !== parity) {
       count = span >= (count + 1) * 2 ? count + 1 : Math.max(count - 1, parity);
     }
@@ -413,7 +413,7 @@ function mulberry32(seed: number) {
   };
 }
 
-export function seededShuffle<T>(items: T[], seedStr: string): T[] {
+function seededShuffle<T>(items: T[], seedStr: string): T[] {
   if (items.length <= 1) return [...items];
   const rng = mulberry32(hashString(seedStr));
   const result = [...items];
@@ -426,10 +426,10 @@ export function seededShuffle<T>(items: T[], seedStr: string): T[] {
   return result;
 }
 
-export function fillBlankPages(
+function fillBlankPages(
   plans: PagePlan[],
   advertPool: PageFile[],
-  seedKey: string = ''
+  seedKey: string
 ): PagePlan[] {
   if (advertPool.length === 0 || plans.length === 0) return plans;
 
@@ -441,7 +441,6 @@ export function fillBlankPages(
     }
   }
   const uniqueAds = Array.from(uniqueMap.values());
-  if (uniqueAds.length === 0) return plans;
 
   const poolOrder = seededShuffle(uniqueAds, seedKey);
 
@@ -450,7 +449,6 @@ export function fillBlankPages(
   // 2. The final page IF it is a back cover advert (part === 'cropfill' and source is in uniqueMap)
   const lastIdx = plans.length - 1;
   const isBackCoverAd =
-    lastIdx >= 0 &&
     plans[lastIdx].part === 'cropfill' &&
     uniqueMap.has(plans[lastIdx].source.name);
 
@@ -497,7 +495,7 @@ export function fillBlankPages(
 export function planPages(
   pageFiles: PageFile[],
   options: ConvertOptions,
-  advertPool: PageFile[] = [],
+  advertPool: PageFile[],
   customBackCover?: PageFile
 ): PagePlan[] {
   const minSpreadHeight = referencePageHeight(pageFiles) * options.splitMinHeightRatio;
@@ -547,12 +545,9 @@ export function planPages(
   );
 }
 
-export function resolveFittedDpi(plans: PagePlan[], options: ConvertOptions): ConvertOptions {
-  if (options.fitHeightCm === null && options.fitWidthCm === null) {
-    return options;
-  }
+function dominantPageSize(plans: PagePlan[]): [number, number] | null {
   const realPages = plans.filter((p) => p.part !== 'blank');
-  if (realPages.length === 0) return options;
+  if (realPages.length === 0) return null;
 
   // Find dominant dimensions
   const counts: Record<string, number> = {};
@@ -562,22 +557,24 @@ export function resolveFittedDpi(plans: PagePlan[], options: ConvertOptions): Co
   }
   const [dominantKey] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const [dominantWidth, dominantHeight] = dominantKey.split('x').map(Number);
+  return [dominantWidth, dominantHeight];
+}
 
-  let dpi = options.dpi;
-  if (options.fitHeightCm !== null) {
-    dpi = dominantHeight / (options.fitHeightCm / 2.54);
-  } else if (options.fitWidthCm !== null) {
-    dpi = dominantWidth / (options.fitWidthCm / 2.54);
+export function resolveFittedDpi(plans: PagePlan[], options: ConvertOptions): ConvertOptions {
+  if (options.fitHeightCm === null) {
+    return options;
   }
+  const dominant = dominantPageSize(plans);
+  if (!dominant) return options;
 
   return {
     ...options,
-    dpi,
+    dpi: dominant[1] / (options.fitHeightCm / 2.54),
     paper: 'native',
   };
 }
 
-export function pageGeometry(
+function pageGeometry(
   pixelWidth: number,
   pixelHeight: number,
   options: ConvertOptions
@@ -615,17 +612,10 @@ export function resolveUniformBox(
   options: ConvertOptions
 ): [number, number] | null {
   if (!options.uniformPages) return null;
-  const realPages = plans.filter((p) => p.part !== 'blank');
-  if (realPages.length === 0) return null;
+  const dominant = dominantPageSize(plans);
+  if (!dominant) return null;
 
-  const counts: Record<string, number> = {};
-  for (const p of realPages) {
-    const key = `${p.width}x${p.height}`;
-    counts[key] = (counts[key] || 0) + 1;
-  }
-  const [dominantKey] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  const [dominantWidth, dominantHeight] = dominantKey.split('x').map(Number);
-  const [boxWidth, boxHeight] = pageGeometry(dominantWidth, dominantHeight, options);
+  const [boxWidth, boxHeight] = pageGeometry(dominant[0], dominant[1], options);
   return [boxWidth, boxHeight];
 }
 
