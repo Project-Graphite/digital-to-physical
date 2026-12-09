@@ -1,4 +1,4 @@
-import type { PageFile } from './types';
+import type { PageFile, PagePart } from './types';
 
 /** Canvas drawing context for a cropped or composed image region. */
 async function loadImage(src: string | Blob): Promise<HTMLImageElement> {
@@ -26,7 +26,7 @@ async function drawPagePart(
   ctx: CanvasRenderingContext2D,
   canvas: HTMLCanvasElement,
   page: PageFile,
-  part: 'whole' | 'left' | 'right' | 'cropfill' | 'composed' | 'solid' | 'blank',
+  part: PagePart,
   targetWidth: number,
   targetHeight: number,
   color?: [number, number, number],
@@ -113,40 +113,9 @@ async function drawPagePart(
 
 const thumbnailCache = new Map<string, string>();
 
-export async function getDominantColor(page: PageFile): Promise<[number, number, number]> {
-  try {
-    const img = await loadImage(pageSource(page));
-    const canvas = document.createElement('canvas');
-    canvas.width = 80; canvas.height = 120;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return [2, 6, 23];
-    ctx.drawImage(img, 0, 0, 80, 120);
-
-    const imgData = ctx.getImageData(0, 0, 80, 120).data;
-    const counts = new Map<string, { count: number; rgb: [number, number, number] }>();
-
-    for (let i = 0; i < imgData.length; i += 16) {
-      const r = Math.round(imgData[i] / 32) * 32;
-      const g = Math.round(imgData[i + 1] / 32) * 32;
-      const b = Math.round(imgData[i + 2] / 32) * 32;
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (lum < 30 || lum > 225) continue;
-      const key = `${r},${g},${b}`;
-      const entry = counts.get(key) ?? { count: 0, rgb: [r, g, b] as [number, number, number] };
-      entry.count++;
-      counts.set(key, entry);
-    }
-
-    if (counts.size === 0) return [2, 6, 23];
-    return [...counts.values()].sort((a, b) => b.count - a.count)[0].rgb;
-  } catch {
-    return [2, 6, 23];
-  }
-}
-
 export async function generateCropThumbnail(
   page: PageFile,
-  part: 'whole' | 'left' | 'right' | 'cropfill' | 'composed' | 'solid' | 'blank',
+  part: PagePart,
   targetWidth: number,
   targetHeight: number,
   fillColorArg?: [number, number, number],
@@ -169,10 +138,10 @@ export async function generateCropThumbnail(
 
 export async function cropImageToJpegBytes(
   page: PageFile,
-  part: 'whole' | 'left' | 'right' | 'cropfill' | 'composed' | 'solid' | 'blank',
+  part: PagePart,
   targetWidth: number,
   targetHeight: number,
-  quality = 0.95,
+  quality: number,
   fillColorArg?: [number, number, number],
   insetSource?: PageFile
 ): Promise<{ data: Uint8Array; width: number; height: number }> {

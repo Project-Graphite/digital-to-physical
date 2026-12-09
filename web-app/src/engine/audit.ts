@@ -5,7 +5,7 @@ const maxFillerStack = 2;
 const minStoryRun = 2;
 const pointsPerCm = 72.0 / 2.54;
 
-export function checkSpreads(plans: PagePlan[]): {
+function checkSpreads(plans: PagePlan[]): {
   spreads: number;
   facing: number;
   straddling: number;
@@ -45,7 +45,7 @@ export function checkSpreads(plans: PagePlan[]): {
   };
 }
 
-export function checkFiller(
+function checkFiller(
   plans: PagePlan[],
   advertNames: Set<string>
 ): {
@@ -95,14 +95,12 @@ export function checkFiller(
       }
     }
     const freqValues = Array.from(counts.values());
-    if (freqValues.length > 0) {
-      const maxFreq = Math.max(...freqValues);
-      const minFreq = Math.min(...freqValues);
-      if (maxFreq - minFreq > 1) {
-        problems.push(
-          `Advert pool imbalance: frequencies vary by ${maxFreq - minFreq} (max: ${maxFreq}×, min: ${minFreq}×)`
-        );
-      }
+    const maxFreq = Math.max(...freqValues);
+    const minFreq = Math.min(...freqValues);
+    if (maxFreq - minFreq > 1) {
+      problems.push(
+        `Advert pool imbalance: frequencies vary by ${maxFreq - minFreq} (max: ${maxFreq}×, min: ${minFreq}×)`
+      );
     }
   }
 
@@ -140,7 +138,6 @@ export function runAudit(
 
   return {
     pageCount,
-    splitCount: spreadRes.spreads,
     blankCount: plans.filter((p) => p.part === 'blank').length,
     fillerCount: fillerRes.filler,
     spreads: spreadRes.spreads,

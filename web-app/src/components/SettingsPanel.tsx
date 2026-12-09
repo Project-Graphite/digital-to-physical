@@ -14,7 +14,7 @@ interface SettingsPanelProps {
   options: ConvertOptions;
   onChange: (options: ConvertOptions) => void;
   advertPool: PageFile[];
-  advertUsageCounts?: Record<string, number>;
+  advertUsageCounts: Record<string, number>;
   onAddAdverts: (files: File[]) => void;
   onRemoveAdvert: (index: number) => void;
   customBackCover: PageFile | undefined;
@@ -549,18 +549,16 @@ export function SettingsPanel({
         {advertPool.length > 0 && (
           <div className="ads-grid">
             {advertPool.map((ad, idx) => {
-              const count = advertUsageCounts ? advertUsageCounts[ad.name] ?? 0 : undefined;
+              const count = advertUsageCounts[ad.name] ?? 0;
               return (
                 <div className="ad-tile" key={`${ad.name}-${idx}`}>
                   <img src={ad.objectUrl} alt={ad.name} />
-                  {count !== undefined && (
-                    <span
-                      className="ad-tile-badge"
-                      title={`${count} appearance${count === 1 ? '' : 's'} in current plan`}
-                    >
-                      {count}&times;
-                    </span>
-                  )}
+                  <span
+                    className="ad-tile-badge"
+                    title={`${count} appearance${count === 1 ? '' : 's'} in current plan`}
+                  >
+                    {count}&times;
+                  </span>
                   <button
                     type="button"
                     className="ad-tile-remove"

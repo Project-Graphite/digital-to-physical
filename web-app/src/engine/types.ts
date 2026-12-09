@@ -5,7 +5,6 @@
 export interface ConvertOptions {
   paper: string; // 'native' | '16.8x26cm' | '17x26cm' | 'a4' | 'a5' | 'b5' | 'jisb5' | 'letter' | custom
   fitHeightCm: number | null;
-  fitWidthCm: number | null;
   dpi: number;
   uniformPages: boolean;
   carrierPage: string; // 'none' | 'a4' | 'a3' | 'letter' | 'tabloid'
@@ -68,7 +67,6 @@ export interface PageView {
 
 export interface AuditReport {
   pageCount: number;
-  splitCount: number;
   blankCount: number;
   fillerCount: number;
   spreads: number;
@@ -96,21 +94,16 @@ export interface PageLayout {
 }
 
 export interface PlanResult {
-  version: number;
   plans: PagePlan[];
   effectiveOptions: ConvertOptions;
-  uniformBox: [number, number] | null;
   pages: PageView[];
   audit: AuditReport;
 }
 
 export interface PdfMeasurement {
   name: string;
-  bytes: number;
   megabytes: number;
   pageCount: number;
   trimSize: string;
-  sheetSize: string;
   blankPages: string;
-  maxStretchPct: number;
 }
