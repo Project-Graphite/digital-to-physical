@@ -348,14 +348,6 @@ export function App() {
 
         <nav className="top-actions">
           <a
-            href="https://message-lab.project-graphite.com/"
-            target="_blank"
-            rel="noreferrer"
-            className="nav-link"
-          >
-            Message Lab
-          </a>
-          <a
             href="https://github.com/Project-Graphite/digital-to-physical"
             target="_blank"
             rel="noreferrer"
